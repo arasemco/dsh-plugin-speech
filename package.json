@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-speech",
   "description": "Read replies aloud and dictate prompts: OpenAI-compatible speech through the profile's configured model providers",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "type": "module",
   "main": "index.js",
@@ -32,10 +32,10 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "~3.18.5"
+    "@deepseek-ai/schemastery": "^3.19.0"
   },
   "engines": {
-    "dsh": "0.2.2-rc.1"
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",

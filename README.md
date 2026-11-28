@@ -170,6 +170,8 @@ speak-and-hear round trip.
 
 ## Requirements
 
+- DSH `>=0.2.2-rc.5 <0.3.0` (declared as `engines.dsh`), with
+  `@deepseek-ai/schemastery` 3.19 for the row schemas.
 - A provider implementing `POST /audio/speech` (audio.cpp with Kokoro) and one
   implementing `POST /audio/transcriptions` (Ollama with `lfm3-audio`, or the
   same engine when it serves ASR). Both are ordinary model providers configured

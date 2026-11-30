@@ -891,6 +891,41 @@ test('matches a sentence whose markup changed its punctuation and spacing', () =
   dom.window.close()
 })
 
+test('matches a sentence whose numerals the cleaner respelled', () => {
+  const dom = makeDom()
+  const body = dom.window.document.body
+  /* The engine is told "0 point 8 s"; the transcript keeps the decimal. A rewrite
+     in the first or the last words used to cost the chunk its whole highlight. */
+  body.innerHTML = '<div data-chat-turn="1"><p>Set 0.8 s on the last clip and 0.2 s elsewhere, then check.</p></div>' +
+    '<div data-chat-turn="1"><p>The clip came back at 15.5</p></div>'
+  const { findTextRange } = loadBundle(dom, makeEnvironment()).__internals
+  const rows = [...body.children]
+  const head = findTextRange(rows, 'Set 0 point 8 s on the last clip and 0 point 2 s elsewhere, then check.')
+  assert.ok(head !== null, 'a decimal in the first words must not lose the sentence')
+  assert.match(head.toString(), /^Set 0\.8 s on the last clip and 0\.2 s elsewhere, then check\.$/)
+  const tail = findTextRange(rows, 'The clip came back at 15 point 5')
+  assert.ok(tail !== null, 'a decimal in the last words must not lose the sentence')
+  assert.equal(tail.toString(), 'The clip came back at 15.5')
+  dom.window.close()
+})
+
+test('matches the symbols and numeral forms the cleaner spells out', () => {
+  const dom = makeDom()
+  const body = dom.window.document.body
+  body.innerHTML = '<div data-chat-turn="1"><p>It is 2× faster, 5 % lighter, and 45° warmer; version 4.10.2 shipped.</p>' +
+    '<p>Use a 2x3 grid at 0x1F.</p></div>'
+  const { findTextRange } = loadBundle(dom, makeEnvironment()).__internals
+  const rows = [...body.children]
+  const range = findTextRange(rows, 'It is 2 times faster, 5 percent lighter, and 45 degrees warmer; version 4 point 10 point 2 shipped.')
+  assert.ok(range !== null, 'percent, degrees, times and a version number all stay matchable')
+  assert.equal(range.toString(), 'It is 2× faster, 5 % lighter, and 45° warmer; version 4.10.2 shipped.')
+  /* `2x3` and `0x1F` render as one word but the engine is told "times". */
+  const inside = findTextRange(rows, 'Use a 2 times 3 grid at 0 times 1F.')
+  assert.ok(inside !== null, 'a multiplication sign inside a word still matches')
+  assert.equal(inside.toString(), 'Use a 2x3 grid at 0x1F.')
+  dom.window.close()
+})
+
 test('matches across words the engine never says', () => {
   const dom = makeDom()
   const body = dom.window.document.body
